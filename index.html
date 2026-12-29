@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مغامرة الكلمات الفرنسية | French Online - Ahmed Sallam</title>
+<meta name="description" content="لعبة كلمات فرنسية تفاعلية للأطفال: ذاكرة واسمع واختار، من French Online مع مسيو أحمد سَلَّام.">
+<meta name="theme-color" content="#0B1F3A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1F3A'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='24' font-weight='bold' fill='%23F2C14E' text-anchor='middle'%3EFO%3C/text%3E%3C/svg%3E">
+<meta name="claude:search" content="Interactive French vocabulary game for Arabic-speaking second-grade primary students. Covers body parts, domestic animals, wild animals, fruits and vegetables with a colorful memory match and a listen-and-choose challenge. Bilingual Arabic and French, child-friendly, mobile-first.">
+<style>
+  :root {
+    --ink: #2B2D42; --card: #FFFFFF; --teal: #12A39A; --coral: #FF6B5B;
+    --sun: #FFC93C; --sky: #4CB8E8; --purple: #8E5CD8; --green: #43A047; --gold: #E0A800;
+    --shadow: 0 8px 0 rgba(43,45,66,.16), 0 14px 24px rgba(43,45,66,.12);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    color: var(--ink); padding: 16px; max-width: 520px; margin-inline: auto;
+    font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Arial", sans-serif;
+    background: radial-gradient(circle at 10% 0%, #FFE7A8 0, transparent 40%),
+                radial-gradient(circle at 100% 30%, #BFE9FF 0, transparent 45%),
+                linear-gradient(180deg, #FFF8EA 0%, #FFF1D6 100%);
+    background-attachment: fixed; min-height: 100vh;
+  }
+  .fr { font-family: "Segoe UI", "Arial Rounded MT Bold", Arial, sans-serif; direction: ltr; unicode-bidi: isolate; }
+  header { text-align: center; padding-top: 6px; }
+  h1 {
+    margin: 6px 0 2px; font-size: 1.7rem; font-weight: 900;
+    background: linear-gradient(90deg, var(--coral), var(--purple), var(--teal));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { margin: 0 0 12px; opacity: .75; font-size: .95rem; font-weight: 700; }
+  #audioNote { text-align: center; color: var(--coral); font-weight: 800; min-height: 1.2em; margin: 6px 0; font-size: .92rem; }
+  .hidden { display: none !important; }
+
+  button {
+    font: inherit; color: inherit; cursor: pointer; border: 0; touch-action: manipulation;
+    background: var(--card); box-shadow: var(--shadow); border-radius: 20px;
+    padding: 12px 16px; min-height: 52px; transition: transform .1s, box-shadow .1s;
+  }
+  button:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(43,45,66,.16); }
+  button:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+  .pill { border-radius: 999px; min-height: 44px; padding: 8px 16px; font-weight: 800; font-size: .95rem; }
+  .primary { background: linear-gradient(180deg, #1EC2B8, var(--teal)); color: #fff; font-weight: 900; font-size: 1.1rem; width: 100%; }
+  .center { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .badge { background: var(--sun); color: var(--ink); padding: 8px 14px; border-radius: 999px; font-weight: 900; box-shadow: 0 4px 0 rgba(43,45,66,.16); }
+
+  .lessons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 6px 0; }
+  .chip { min-height: 42px; padding: 8px 12px; font-size: .9rem; font-weight: 800; border-radius: 999px; border: 3px solid transparent; }
+  .chip[aria-pressed="true"] { color: #fff; background: var(--c); }
+  .chip[aria-pressed="false"] { background: #fff; opacity: .6; border-color: var(--c); }
+
+  .menu { display: grid; gap: 14px; margin-top: 16px; }
+  .menu button {
+    display: flex; align-items: center; gap: 14px; text-align: start; font-size: 1.05rem; font-weight: 800;
+    background: linear-gradient(135deg, #fff 60%, color-mix(in srgb, var(--c) 25%, #fff)); border-left: 8px solid var(--c);
+  }
+  .menu .ico { font-size: 2.3rem; width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; background: var(--c); box-shadow: inset 0 -4px 0 rgba(0,0,0,.15); }
+  .menu small { display: block; font-weight: 700; opacity: .7; font-size: .85rem; margin-top: 2px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; perspective: 900px; }
+  .card { padding: 0; min-height: 0; aspect-ratio: 3 / 4; background: none; box-shadow: none; border-radius: 18px; }
+  .card:active { transform: scale(.97); box-shadow: none; }
+  .inner { position: relative; display: block; width: 100%; height: 100%; transition: transform .5s cubic-bezier(.3,1.3,.5,1); transform-style: preserve-3d; }
+  .card.open .inner, .card.matched .inner { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; padding: 6px; box-shadow: var(--shadow); }
+  .front { background: linear-gradient(145deg, #5FD3F7, var(--sky)); color: #fff; font-size: 2.4rem; font-weight: 900; border: 4px solid #fff; }
+  .back { transform: rotateY(180deg); background: #fff; border: 4px solid var(--sun); }
+  .back.word { font-family: "Segoe UI", Arial, sans-serif; font-weight: 900; font-size: 1.05rem; color: var(--purple); direction: ltr; }
+  .back.img .emo { font-size: 2.6rem; line-height: 1.1; }
+  .card.matched .back { background: #D9F7DF; border-color: var(--green); }
+  .card.matched .back.word { color: var(--green); }
+  .card.matched .front { background: linear-gradient(145deg, #A8E6B5, #6BCB7A); }
+
+  .btn-row { display: flex; }
+  .progress { height: 14px; background: #fff; border-radius: 999px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,.1); margin-bottom: 14px; }
+  #barFill { height: 100%; width: 0; background: linear-gradient(90deg, var(--sun), var(--coral)); border-radius: 999px; transition: width .4s; }
+  .prompt {
+    text-align: center; background: #fff; border-radius: 28px; padding: 22px 14px; box-shadow: var(--shadow);
+    border-top: 6px solid var(--coral);
+  }
+  .prompt .say { font-size: 2.4rem; font-weight: 900; color: var(--coral); direction: ltr; font-family: "Segoe UI", Arial, sans-serif; margin-bottom: 10px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .opt { font-size: 3.4rem; min-height: 120px; background: #fff; border-bottom: 8px solid #E7E0F3; }
+  .opt:hover { background: #FFF9E6; }
+  .opt.ok { background: #D9F7DF; border-bottom-color: var(--green); animation: pop .4s; }
+  .opt.no { background: #FFD9D4; border-bottom-color: var(--coral); animation: shake .4s; }
+  @keyframes shake { 20%,60%{transform:translateX(-7px)} 40%,80%{transform:translateX(7px)} }
+  @keyframes pop { 50% { transform: scale(1.08); } }
+  .feedback { min-height: 30px; text-align: center; font-weight: 900; margin-top: 12px; font-size: 1.15rem; color: var(--teal); }
+
+  .end { text-align: center; background: #fff; border-radius: 28px; padding: 28px 16px; box-shadow: var(--shadow); margin-top: 14px; border-top: 6px solid var(--sun); }
+  .end .big { font-size: 2.8rem; margin: 6px 0; letter-spacing: 4px; }
+  .end .bravo { font-size: 1.8rem; font-weight: 900; color: var(--coral); }
+  .confetti { position: fixed; top: -20px; font-size: 1.6rem; pointer-events: none; animation: fall linear forwards; z-index: 9; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+  /* ===== French Online identity + responsive/accessibility layer ===== */
+  :root{ --navy:#0B1F3A; --navy2:#12294d; --gold:#F2C14E; --gold2:#d9a62e; --cream:#FFF8EA; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    max-width:none; margin:0; color:var(--ink);
+    padding:calc(14px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px));
+    min-height:100vh; min-height:100dvh;
+    background:
+      radial-gradient(circle at 12% -5%, rgba(242,193,78,.35) 0, transparent 42%),
+      radial-gradient(circle at 95% 18%, rgba(76,184,232,.28) 0, transparent 40%),
+      linear-gradient(180deg, var(--navy) 0%, var(--navy2) 500px, #FFF3D6 501px, var(--cream) 100%);
+    background-attachment:scroll;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{ max-width:760px; margin-inline:auto; }
+  .brand{
+    display:flex; align-items:center; gap:14px; text-align:start;
+    background:rgba(255,255,255,.06); border:1.5px solid rgba(242,193,78,.55);
+    border-radius:24px; padding:12px 16px; margin-bottom:14px; color:#fff;
+    box-shadow:0 14px 30px rgba(0,0,0,.28);
+  }
+  .brand .photo{ width:74px; height:74px; flex:0 0 auto; border-radius:50%; object-fit:cover;
+    border:3px solid var(--gold); box-shadow:0 0 0 3px rgba(242,193,78,.25); background:#fff; }
+  .brand .fo{ flex:0 0 auto; width:52px; height:52px; border-radius:16px; display:grid; place-items:center;
+    background:linear-gradient(145deg,var(--gold),var(--gold2)); color:var(--navy);
+    font-family:Arial,sans-serif; font-weight:900; font-size:1.25rem; letter-spacing:.5px;
+    box-shadow:inset 0 -4px 0 rgba(0,0,0,.18); direction:ltr; }
+  .brand .names{ min-width:0; }
+  .brand .site-name{ font-family:Arial,sans-serif; direction:ltr; text-align:left; font-weight:900;
+    font-size:clamp(1.15rem,4.5vw,1.5rem); color:var(--gold); line-height:1.15; }
+  .brand .teacher{ font-weight:900; font-size:clamp(1rem,4vw,1.2rem); line-height:1.35; }
+  .brand .tag{ font-size:.88rem; opacity:.85; font-weight:700; }
+  .brand-links{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .brand-links a, .foot-links a{
+    display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 14px;
+    border-radius:999px; font-weight:900; font-size:.92rem; text-decoration:none;
+    direction:ltr; unicode-bidi:isolate; touch-action:manipulation;
+  }
+  .brand-links a{ background:var(--gold); color:var(--navy); box-shadow:0 4px 0 rgba(0,0,0,.35); }
+  .brand-links a.yt{ background:#FF0033; color:#fff; }
+  .brand-links a:active, .foot-links a:active{ transform:translateY(2px); box-shadow:none; }
+  a:focus-visible{ outline:3px solid var(--sky); outline-offset:3px; }
+  header h1{ color:#fff; background:none; -webkit-text-fill-color:#fff; font-size:clamp(1.6rem,6vw,2.3rem); text-shadow:0 3px 0 rgba(0,0,0,.25); }
+  header .sub{ color:#FFE9B8; opacity:1; }
+  #audioNote{ color:#FFD9D4; }
+  .panel{ background:rgba(255,248,234,.55); border-radius:28px; padding:14px; }
+  .chip[aria-pressed="false"]{ opacity:.88; }
+  .menu button{ background:#fff; background:linear-gradient(135deg,#fff 60%,color-mix(in srgb,var(--c) 25%,#fff)); border-inline-start:8px solid var(--c); border-left:0; }
+  .primary{ background:linear-gradient(180deg,#1B3A66,var(--navy)); color:var(--gold); border:2px solid var(--gold); }
+  .badge{ background:linear-gradient(180deg,var(--gold),var(--gold2)); color:var(--navy); }
+  .front{ background:linear-gradient(145deg,#1B3A66,var(--navy)); color:var(--gold); border-color:var(--gold); }
+  .prompt{ border-top-color:var(--gold2); }
+  .prompt .say{ color:var(--navy); }
+  footer{
+    margin-top:22px; text-align:center; background:var(--navy); color:#fff;
+    border:1.5px solid rgba(242,193,78,.55); border-radius:24px; padding:16px 14px;
+    box-shadow:0 14px 30px rgba(0,0,0,.25);
+  }
+  footer .f-name{ font-weight:900; color:var(--gold); font-size:1.05rem; }
+  footer .phones{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px 18px; margin-top:8px; font-weight:800; }
+  footer .phones a{ color:#fff; text-decoration:none; direction:ltr; unicode-bidi:isolate; padding:6px 2px; }
+  .foot-links{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:12px; }
+  .foot-links a{ background:var(--gold); color:var(--navy); }
+  .foot-links a.yt{ background:#FF0033; color:#fff; }
+  body.playing .brand{ padding:8px 12px; margin-bottom:8px; }
+  body.playing .brand .photo{ width:48px; height:48px; }
+  body.playing .brand .fo{ width:40px; height:40px; font-size:1rem; border-radius:12px; }
+  body.playing .brand .tag, body.playing .brand-links{ display:none; }
+  body.playing header .sub{ display:none; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  @media (min-width:640px){
+    body{ background:radial-gradient(circle at 12% -5%, rgba(242,193,78,.35) 0, transparent 42%),radial-gradient(circle at 95% 18%, rgba(76,184,232,.28) 0, transparent 40%),linear-gradient(180deg, var(--navy) 0%, var(--navy2) 430px, #FFF3D6 431px, var(--cream) 100%); }
+    .grid{ grid-template-columns:repeat(4,1fr); gap:14px; }
+    .options{ grid-template-columns:repeat(4,1fr); }
+    .opt{ min-height:140px; }
+    .menu{ grid-template-columns:1fr 1fr; }
+    .brand .photo{ width:88px; height:88px; }
+  }
+  @media (max-width:380px){
+    .brand{ gap:10px; padding:10px 12px; }
+    .brand .photo{ width:60px; height:60px; }
+    .brand .fo{ width:44px; height:44px; font-size:1.05rem; }
+    .options{ gap:10px; } .opt{ min-height:104px; font-size:2.9rem; }
+    .grid{ gap:8px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+    .confetti{ display:none !important; }
+  }
+
+  /* ===== Added game modes ===== */
+  .dashboard{background:#fff;border:2px solid rgba(242,193,78,.8);border-radius:24px;padding:14px;box-shadow:var(--shadow);margin:12px 0}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+  .stat{background:#FFF6DE;border-radius:16px;padding:9px 4px;font-weight:900}.stat b{display:block;font-size:1.25rem;color:var(--navy)}
+  .controls{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+  label{font-weight:900;color:var(--navy)} input[type=text]{width:100%;min-height:52px;border:2px solid #E7D9AE;border-radius:16px;padding:10px 14px;font:inherit;font-weight:800;background:#fff}
+  input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+  .segmented{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+  .segmented button{box-shadow:none;border:2px solid #E7D9AE;font-weight:900}.segmented button[aria-pressed=true]{background:var(--navy);color:var(--gold);border-color:var(--gold)}
+  .hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.hud .badge{min-width:92px;text-align:center}
+  .timerbar{height:12px;background:#fff;border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.12);margin:10px 0}.timerbar div{height:100%;background:linear-gradient(90deg,var(--green),var(--gold),var(--coral));transition:width .25s linear}
+  .challenge-card{background:#fff;border-radius:28px;padding:20px 14px;box-shadow:var(--shadow);border-top:6px solid var(--gold2);text-align:center}
+  .challenge-emoji{font-size:4.2rem;line-height:1.15}.challenge-word{font-size:clamp(1.8rem,8vw,2.7rem);font-weight:900;color:var(--navy);direction:ltr;unicode-bidi:isolate}
+  .challenge-ar{font-size:1.25rem;font-weight:900;color:var(--teal)}
+  .word-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.word-opt{font-size:1.35rem;font-weight:900;direction:ltr;min-height:76px;border-bottom:8px solid #E7E0F3}.word-opt.ok{background:#D9F7DF}.word-opt.no{background:#FFD9D4;animation:shake .4s}
+  .tiles,.answer-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;direction:ltr;margin:16px 0;min-height:58px}
+  .tile,.slot{width:52px;height:58px;padding:0;display:grid;place-items:center;font-size:1.45rem;font-weight:900;direction:ltr;border-radius:15px}
+  .tile{background:#FFF0BF;border:2px solid var(--gold2);box-shadow:0 5px 0 rgba(43,45,66,.16)}.tile:disabled{opacity:.25}
+  .slot{background:#EEF4FF;border:2px dashed #9DB8DD;box-shadow:none}.slot.filled{background:#D9F7DF;border-style:solid;border-color:var(--green)}
+  .typing-row{display:grid;gap:10px;margin-top:16px}.typing-row input{text-align:center;direction:ltr;font-size:1.4rem}
+  .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}.actions .primary{width:auto;min-width:150px}
+  .daily-note{font-weight:900;color:var(--navy);text-align:center;margin:8px 0}
+  .self-say{max-width:620px;margin:14px auto 0;padding:13px 15px;border-radius:20px;background:#FFF6DE;border:2px solid var(--gold2);color:var(--navy);font-weight:900;line-height:1.8}
+  .self-say .steps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px}
+  .self-say button{margin-top:10px}
+  .word-opt:disabled{opacity:.48;cursor:not-allowed}
+  .certificate{background:linear-gradient(145deg,#fff,#FFF6DE);border:4px double var(--gold2);border-radius:24px;padding:20px 12px;margin:16px 0;color:var(--navy)}
+  .certificate h2{margin:4px 0;color:var(--navy)} .cert-name{font-size:1.7rem;font-weight:900;color:#9A6B00;overflow-wrap:anywhere}
+  @media(min-width:640px){.controls{grid-template-columns:1fr 1.2fr}.word-options{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:430px){.stats{grid-template-columns:repeat(2,1fr)}.word-options{grid-template-columns:1fr 1fr}.tile,.slot{width:44px;height:52px}}
+  /* ===== Welcome name gate ===== */
+  body.locked header,body.locked #lessons,body.locked #soundWrap,body.locked #audioNote,body.locked .dashboard,body.locked #menu,body.locked #memory,body.locked #challenge,body.locked #end,body.locked footer{display:none!important}
+  .welcome{background:linear-gradient(160deg,#fff,#FFF3D6);border:3px solid var(--gold2);border-radius:28px;padding:24px 18px;box-shadow:var(--shadow);margin:14px 0;text-align:center}
+  .welcome .wave{font-size:3.2rem;line-height:1.1;animation:wave 1.6s ease-in-out infinite;transform-origin:70% 80%}
+  @keyframes wave{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}60%{transform:rotate(-8deg)}}
+  .welcome h2{margin:6px 0 4px;color:var(--navy);font-size:clamp(1.5rem,6vw,2.1rem)}
+  .welcome p{margin:0 0 16px;font-weight:800;opacity:.8}
+  .welcome form{display:grid;gap:12px;max-width:420px;margin-inline:auto;text-align:start}
+  .welcome input{font-size:1.25rem;text-align:center;min-height:60px;border-width:3px}
+  .welcome input[aria-invalid=true]{border-color:var(--coral);background:#FFF1EF}
+  .welcome .primary{width:100%;min-height:60px;font-size:1.25rem}
+  .name-error{min-height:1.4em;margin:0!important;color:#C62828;font-weight:900;text-align:center}
+  .greeting{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
+  .greeting .hello{font-size:1.25rem;font-weight:900;color:var(--navy)}
+  .greeting .hello b{color:#9A6B00;overflow-wrap:anywhere}
+  @media print{body{background:#fff!important;padding:0}.brand,header,#lessons,#testSound,#audioNote,#menu,#memory,#challenge,footer,.end .center,.dashboard,.welcome{display:none!important}.wrap{max-width:none}.end{box-shadow:none;border:0}.certificate{break-inside:avoid}}
+</style>
+</head>
+<body class="locked">
+<div class="wrap">
+<div class="brand">
+  <img class="photo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCADwAPADASIAAhEBAxEB/8QAHQAAAQQDAQEAAAAAAAAAAAAAAwECBAUABgcICf/EAD4QAAIBAwMCBAMGAwYFBQAAAAECAwAEEQUSIQYxEyJBUQdhcRQygZGhsULB0QgVIzNi8FJTcpLhFiRDgvH/xAAZAQADAQEBAAAAAAAAAAAAAAAAAQIDBAX/xAAlEQACAgICAQUAAwEAAAAAAAAAAQIRAyESMQQTIjJBURRCYaH/2gAMAwEAAhEDEQA/APOSHtUqOQjioYbB4oqSYPNcUlZJYxNmkklxkYoKNntSTHisK2MjzS4OfSo7S5PFJOT6UyGMk5NdcdIB5jL0GSEiraCMFaHcxjBoU9iKbkHmpEIzSSpg0SLArRvQw2zjio8wxUneNtRpmBqFYD7Zuas4mCrnNUiPtapazeXFKcWBIup8nFVkvmajsSxpxj4zQvaBCYbaRWFEuBgVGAOa1W0MkB+alwHJFQ44yfSp1tGc1MmhMmxoMc0yQUVRhaBO22sl2IaFoEw4NED5psi5FUBWSMQ1Gt52B70k0RLdqdFGfStG1Qy2tJcjvU6Jz6VU26suKnxPzXLONiRYBzQpSc806EgjmlmXAqVCh2au8vm4okcmTzQAnqaIowK6mkMnxyUssmRioiyYFIzZNY8NgI5y1FRgKjOcUiyVrQFiJQo4prybqhiTJp+/ijiKhkpGaH4mBSStmhHmtEhhDN86YZMmh4rAKdIBSeafGxzSKu40ZY+KToAsZFSN4xUT7tJ4pFZuNgOmGTQgozStJmmq3NUkwJUC5qxt0AqthJFTUkIFZyRLJb4xVddt3ozzcYqJM26iKAZGcmpsa7hVenBqwtnFOYMFNH34oUYwalXDDnFQS+GpR2gLKIDFOyFNRbaTJqS3IzS47AkRTAUUzAgnNVLuVPFYJmIxTcR0Rm4FBL1kz4qKX5rVRGSPE5oobIqEpJNGBOKHEB8hoQPNKTmm4ppAFDVhY0iCn4oAEck0oXNOwBTgeKYDNtYFpzMKaGoAKgAo64IqOpoqtioaAVkzmo7Ic1LXzUpizSToCEEoiJRtgrAMU7EPhSjt2pkVEccVm2IiyHFMzup0wOaGgINWhiheaKj7aZnFCd+aKsCRI+RUVgSacGzWDGaaVAFgyMVNLZWokXejnkVEhApSKYrc0+RTQcYNUtlEWU5oGKezZporVDCIKKBQlOKcGpCHgUpUU0OKzfQAVAMUhNNDcU5eaQCYppB5x6c1MtrWW4lEcKFmNWY0+O2VSTFI5OQzny/gPX8aqMXICigtJ7hv8ONiPeriHp9VQSXl7DFxuMa+Z8UG8v2/y9+SfQDC5+VRJJ3aQucBiMcDFbKMI97K0SriOzgcrbvFOo7NI5XPPsBSo1kU3TRSIex8NtwFRGuCcmRFJ+ajNCded6eUf6Tmm+P4Kywxb4zAzSD2yAfyrITHLJsEmxv+GQbf1qrwSc7Tn3WpCvIqjbh88cjPFQ4wf0BNuLWWFA7LlD2dTuX8xUQHmstru5tZMwOylvTuKMb6KeRjcwKjH+KMbf0qHiX9WKgsQyKfJ2rAIkbEMyyrjOVyP0NL96uaScXTJqiP4ZY0piwO1TEUVkowuTU8wKq48oqITUi7bzGoma3j0NBA1ETmo4NSIBk02MlxLxmiA06NeKZJxWLdslCMeKjOeaKxoDg5q4lEJELUbweKkQRg0dowF7U3MLK0ptrDjFHmXFBCE1aYAiaVTzT2SmqMHmmMPGM4qz06we8fEfAH3mPpUXT7drmZUTj1LHsB71uGmottLFDahs/xc8gHjP1z/vinGHLb6EDRksUEFtGPHYHv6ZGNx+dVeqLLbWsKEkszFGZu6hQOK6HpvS6x7J73fJdSJv2KMgcDAP8Aw+34UHW+lbrULh/s4UI7BtrxnykDHerlkUS445SOTlPOM8tR2t3PmRGYDvxXSrr4dajbRo8UUDMwyCXP7HH61HtOhupJbhDHEsRUgqVHAHuax9aJsvHl+HOjBIyklWGPlikWJmHlBI9QK7A3QmpXs62l1Ksm1SwliXhj/v3qbZfCuZ8jbtkjOCx7N7UvXRX8WRxQRyLgpHnPPIzUm1sLyVWfwpfC7Z2ELmu+6X8J7IyCa+Eizo2f8JsKw9/lW2DpazhthDseQBwxMjZ7dqzl5KXRpDw2+2eU30y8R8ujBfc1FvEbefEba/8AqGD+NetJ9EsTtLWsROMcoDmqPW+ktNvYv8S0hOBj7ozj61K8r9RT8L8Z5eAeN+eD7+9W1rIJIgf4hwRW7dcdEf3bAbiyUm3PJTvt+YrQLdZLeVWUgg9/UGtk1lWjjyYnB8WWO4rjPGabK+VpkxZl3EEMDg+1BVs1i4UzFoi3IznFASInvU9o80qxgVopUgsgmLFOhG1qkygKKi7vNTTsCxibC0KRsmho/FZjNRVMRg704pmmgYoqnimUMjGyld8igF6wNToDGXPem7QKeWpjPzVIQxxgUBuTxRnyalaQiC7EjAt4fmA9M54qkUi30iJ7G1IdcSycnI5UV2L4V9DC8dNQv1P+JyoPYKO1ax0DoI6h1YtMhWCLzuT/ABn0H0r0ZokKWpiiiA2hQMgUZMn9Ub48euQM6FBDCAqANgZOOaHHZRgg7QcfKtguUADGoKxYbtXJlezuwrQD7NG4AZBx8qMbVCmMDvntUhUwO1FiQMO1ZG5XJYRq5OOT60YwDvjBqf4eeAKzwfNRQWQPAwKDND5fnVuYkz3OfpQZI1wQCMik0NSNcuYMkcVBuYh4Z4rYbmLAzjkVVXUY2nPvUFGu3dnHcWrpKoZSD3HavOPW2njTdWnigyEDEjGMCvTV64igbHfFcA+JEYe+eRu+e/vXR4zqRyeXG4mpxnxojjO7Zg8eoqKveiWEgjuE3EhckcHtTJl8OV1OeCRzXXP9PLkPHNKxwKCGpWbisqJoBOxqMuS1SGXJrFj+VWnQCxijgUipgU89qlsQxgKxTSOaapoGRQ2TT80FTTs1pQxWalQZNMAyaMmBQwMI4qy0qFUgMszYQtwAe+B/U1WO1W+mjx9MfJOAxHHpgA049jR6D+EsCR9ONIoxJIxycY4FdD024KzKe+0Vzf4TXIl0JYmO0gYHPet+0pthbPJBxXJkdSPSxK4o2kTCWMH1I9KVY8/jUS2Pl5NTB5RnIrNuzeMaHhPNjv8AhRo4ScYzSwYAXPr61JjdRjGKpRCUmgYiAO3kmnNEQMYAojOFf0x75oNxcBVqqSI2xrRlVySKizKuc4GaG9y7dqA8kjjn8sVk2axiDufMCOaqrkbiQKmXEhwQTUB5QG5PNZtmiRRa4DHbvtHOPauI9ZWUlwJZABgEnArvGpoJY2Hc+tc46q0OREkuogHjYEMK0xS4syzQ5ROHyQ7GOByMNSagMSh+MOobj9at9RjxOu1SvpVVfr/7eM+qsV/D0ruu0eTkjRDBpS1MFIxpUZBV5NEXAoMfNEJ4qWKhzMKaXoLvzTd9PiOgpNYKDuyaPGOKGqAr80oNNNKK1AKppS1CzS5pAY7Zq50qcrpciDPEnf2BFUh71caJF41leouNy7WH6imho678Ib9o7gWzfxYx+VdttIikm7HBrhfwxQNdW23uEyze3yruWmOTHtySwriy/I9PB8S8gXCjNSB2xQrcjwxu4o+5VA5FRRqpGFmYDbmnxblYZIosUsO3G9d31qXHbIybtygfWqUGU5pEXeP4jQJMyHA7VYy2YXaCwG48UjrBAOcMR60+L+xc19EGO2LYPOKyaBVXsM1E1vqUadAfCC55AGK0K+6r1G62yJKUDfwqo4o4xDlJm7XMabSWwPnWuauyW67hKFOffiqBLrWL4mVDK6D1fyL8vnUS4sdTuZCDLFHH3YHLVDhEuM5Fol8fE2y4KN2YHINAm2yQsjDI7EVWtZTQImzaCDkjJ5/CpkCSI2H7N2zWTVdGidnJus9JNnfuVTETHcrD9q0vWIPDTeeFfBFdr6xslltCxz5DnPtVN0L0ha9RagzXil7WzZXZSOHbng/L1xXVDJUbZwZMDlLijlMnT+rxact/Jpt0tmw3CYxkLj3+nzqpYc1661KFWcWFvAkkUi7ZXfsFPGAPXivLPUWltpGu3+nyAhrad4+fYHj9MVWPLyZj5Xi+gk07TK+PgU5u1MHFI7VocYKTvTMGihdxoix1V0AONCTUpVwtZGlGI4qHICmIptPNMNbDMBrM02lFADs1ddMXAiuZo+3ix4zjJ4P/AO1SY5rqvS/wo1O66Z0/qNL63VrjMsVpsJJjBxlm9Ce4GD6Um0tsuEHN1FGxfCxSv2oMDujIAPsM11az1GKyzLKeAnbPc1zroqAW9xcgLtYgAitikeQXZHLR7eQPnXHP5Wd+L4pFjJ1rKZHRNvA9OcflVTNr2oXsnM0vJ4VQR+9W1obaNhKY41OPvAYqZNrOl21sZ7iaFUHdiwVf+41PP8R0el+spYtQuYpo2cS7R2OeR863PR9cd1QPISc8+gxWlPrekandlLK/08sF3BcsSR75wKOLdwjPFAxj/wCbC+5aJOS7RahF9M6nBqBuSqqxIByOabetJGHDd8Vp/SN4/j7HcupGVJrZ9YuWkgcry2O9RydDUd0jUtY8S4dvuhRnLMaoI7q0g8RzHuiQ+aaRtiD+tbJJG10JNsfisVAVN23P1+VRdNsjbXpnuY7aaQAqqOuVQHg4GcfjyaILk9ltUtdmvXHxG06GzeS3tZpYIzgyxQHZ+BJBP5UCTrNPDjd0MRkUOizQsm5T2IIyKkQfDLRfHkuJoi5YnCtJwFz2x7Vdy6Jb+RYo/EKgKoAztA7CtJ8EtGeNTv3MjWFwLtVkdcE88AkftVpcW/iQ5QduR7k0eysJbeLzKw9SPaiIPORjNc7s20a3qlos9u6sByuCKX4eJDY9O3MacTyXTqx9fT+VWV/GN5z2PvUbpazkOq3McMmzY6znAHtj9wKpPVGbj7kzZNRtY7eayEHK52k++fWuE/2htEW11+y1iJAq6hEVlA/5icZ/EY/KvRV5ah7ZnPLRYkz8xzXDf7Sl6pt+nbQYJYTXOfYEgAVpiTUjPy2peO0/o4O55phNOfvTDzXajwx8Z5qSuMVFQc0cdqlgGQijHkVFRsGjhsis2hFQRQ2p7NTK6ShuKXFLWUAKO9d++BHVl7Jo0+nXuZbGxKKGxzEjZwfmMgiuBCuyf2b50l1TX9NcKWns1kUH1CPyPyNZZlcGdPiOsqT+zqs+lw2+s3EtqoENwgkGBwGzyKbfWL+EZArbmHBWra/VLa4iRDlGj3Y9jxmrG3hUWaE9z2Nckm2juguMtnOr7TNSvERISqKD/wDNyB8yB3qFqPRLajYQQTTu96sok+1EE+mNu30HPp7V0m406RzuUhT6cEmli0+4QAlx+AxSU3Ho6OCn8jW+j+iptBvoNQfVJbmZImiH2gZCqeOAflwBV2+kWiu9wzS+IOcRgRgn6CrWG2JI3ksakXFqVhLY838Kj0qpTclsUYKGolHocJa/kOMMg5A9M1sske+LaeT2qs6cQJJOXHMh/ar8quMmpS0Uns1e3XwLt43BwTkVYtaiTDBUcfrQbhFe6HPY8Gri0hiePmVRj3NStaNHXZTvCqYBjYHPtRYFAGFQirtbJXYBWVie3NEj0yRUDOBuPfHar4tk8orspmjU8DIbHtUR4wDzyfQ1sMkCjIZearru0wTipaCzWNUPlJI8ynNA6YnWPqLcpGXhJAJ74IyPyJqZrSAW7+4FavYSSrqtmYP80qUHzyMUkQ96OqandxLa3CDygxnj8K8zf2hpCeq9OgzkQWCLj2JJNegZ9wZIp+8vmYseQB6D615e+MGpf3l8QdSdDujhIgX/AOo5/XNa49ys5/MqOGjSGWmYqQVyKEwxXUmeOYgoh7UFTTy1JoDCcURHoBOaLEKTQFbSisxThWwxCKzFOpDSAwCtk+H+uSdOdXabqMbEKkoSQe8beVh+RrW80SM4OaTVoafF2j2t1DEIdMt5cg9iPoRRdMbxLdDVHp96+udF6NfxYaJ7aPxDnsQADn8RVrosiiGNfXHIriarR67lbv8ATY4k3wBgvHp86VLdmI3cA+1SklVo1RRwKkwKp702l9GkJNLZCjs/Mdi5+dR9QCW6Zk5P/DVje3q2y7Y+54z6mqO5T7XdxLK5UEE4PqfQVLW6RoratjtN8J5nAARlG4CnM0hjJ9PSmPA8E0TocEcH5irWwtxOnAwKur0TBqNtmp3bMk2WyATipMniKoeI8D0qf1DYeGpBPbmtY1zquw0KwijuXD3kwPhwgjc2O5+nzrOt0buarkbMjyrGjxZLEAkZqXY6s7nYzMGHdWrnOi/EXT7hiqv5VTIY/wAQHfHz71b6j1bpscwUyKGJ4bt+VNRknoyeSH2b8ZFYEnnmoF5IMHmqvQtXi1K1DwSBh2IzTr+XaeW9amT/AESr6KrVB4iSAeoNadaO1vq2nTkcrL2P1roVzbAQOduSRx+9c/1iLwL63lkKrFHOkhycZ83IzSj2KRvj7L4CQN5yDtI9PrXjzXxKmv6ilwczLcyK59zuOa9KdaddaZ0vZ3LQSxzXkgPg26MCS3ufYV5iu55Lq6muJm3SyuZHPuScmujEmcXnyi6insZnAoLDJ4pxNYO9bI80QLgUxhRjQ2700AijmpEYxQkFHHAqWJlXikFONIBWxRmKaaJikIzSsAdEjp6x0RY+aTYj0h8Dbq4uvhjdwiLctvO8Sn1IwG4+hJrb7GQwqsh7A81qv9nfXrD/ANHTaUzIL23ndyhPLK+MN8x6VuGmbJklRsHBI47HmuXL+np4PijZ9OuVdQR61YtcKiZJrVtJl2F4znytiqrq3q2LR4ZS3LIOPrWKbbpHZpK2bbNLHGTNcOB7KTXPOvuuLfRxA9u6mdpAqsTlV98/Kud9TddXN5Mywysvl9W9f9mtV1NLzVVR5i0yLt5HIHHYe9dEcVdmEvJ7UTp1r8XrRtR8DVisLpgGVCTG3y9wa6npHUtjeaek9rco8LDhlYGvLF/05dymGdLOcxS+QsF53fyreuh/h/dvALmfVhpkEihhAsp3N/1AcD96coRStMMWTI3Tjo6b8QutbTRtCd1YTXUnkgiU+Z2/oPU15lu5dR13Upbu/nZ5HJy5yAvpgD0wD2Fd31HoTp6a3H943M11OBhHhbbge5Y0XSujbGC0jXTtNe6aNtxm2bufmTxShJRV/ZrlwZMnbpHE7S1uI7ndAkjElWwo7emSKlXt/MmN8UwVTyDk49K78ehbyAM00kFkojDEx+ZscDHt2qlsugNH1HXXdhNPbQM26SSQt4hzwMdsCj1TL+Ouoys5r0N1tPZ6kkKvtTdyAM+vNd6nk8V7ZpDtMhBxn6VyDXulba068js9PXYm1ZGiA7jcM810K/vkgWxjXc3hMBvx94BuMfpWeWpU0PBcU0zfrxAYiVAHGBXHPi07W+jyIsnmYMO3411CfUxNDlG45ABPfj/fNcO+KmqQzLKodX2HHJwRkVMF7kVkdQZxlmyckkn3PemFqRjyaZ612UeKP71gpUU07HFAhpNMxmn+tPVaVgYgonpSAYp47VLAqyKwU4ikArYZmeKVTzSEGkHegCXEAaewxTITT5O1ZsQltcz2k6zW00kMq9njYqR+Veh/hBrYuenLNJWaSVXaNy7ck5yP3rzg5xXRfhB1DHpWotbz/clIZSecMP8AxSyRuJv48+M0egNQvhZ6xGij/OXcOe+DXMfjBFdXlxbi0jJSdSFLcBiDnj51tXVF/FNp9rfpIC4bcBxkD0pNPWDX7Ai6xLbGNpIypyyyYPHyz3rmh7Wmelk9ycTnei/Ce+1O2F79siL9xHzz8s+9broOg3UcUlnPc2trsOBGIMEjv3J+tbV8MJ2bTrm0dg6xyHafx/2Pwq21fS1mcsPve+KuUt0ysMYqOtEK06L2W3jz6tFHtlEZ/wAMDOeBgk9zkcVYxdN6dbXbQ3msMwCq5ICqQDmqS4jaGIQySOFYhyDyCR2P1o9vbLIATKGJ55NGjqjiyS25/wDDY9OtembG4uTKGuY1I8JpcvkEeg+Ro8/VdtbwT2tjbeQsShA2gHHciqeKyQSESEiP3X1rJtPRnwjKkWeWYjNNg8GO7ySbIlxqGo6tPHG7nAXY23gEe5FbPpdrHbQKqL2HP1oVjb26xAW4B/1e9Sw4RGwR5e9YtkTnF6gqRzbrOGODqgag7bWVAitjnHt+/f1NQprqLFut1G+4kMA3ZsjAx7jPc+1QPirrsEV2g2hsHeecHjt/P8Qa1uW7Mkcs8LSlIlFwqOeQgK+n6/OteNpHHzps3eSVbKGJDMfBnWV/+gYx/wCa4Xrdxc6heXVvGGuGQtI2wZJC9zj6Vf8AV3VLTtcNbyjarGNCvAwcMePqas/gPpk0nWdjf3EYeEuEJbkHcCMY9jk1pjhx2zLLPn7YnJSpJpRHW9/FvpM9I9a3dn4RSyuCZ7NgOChPK/VTx+VaZgEVtODht9HnX9A1XFYwAFOZgDQmbNQA3+KiqRQTSgmgA2aUU1O1KTUCIBrBSAUuOK3KFxWBOawHmpEa5qW6EZGuKc44oqpxSstRYEN1qRYu0UqspIIOcj0pCmaVFwadhZ0bpnqL7XF9iuGRwVwUkHbA7j547Vten30dhBe3FkSiwoAyMOSxBGfz/OuKqzIwdCVdeQQas9P1yeIszSkMO/8Aq+X0qXj5bR2Y8+qZ3D4f6rDp80MU0iNcXjF2bP3cnAGPQ8fjXU/ES5QFWyR/vmvJ1prrJqIuIiYZkOTxgfhiu8/DvqCK50mATS75MbmbPJ+tZ5cbqzow5U3Rs2t5tNPmuWiEgjXIAHJrkOv/ABEvoneCzt9rDuyjG2uua7rMK6dKIHj8QqfvHhe2SfpmuNXcdi8uYHQJIzu8zD7xHr8+TwP6VGNX2jeUmlp0RZ+rtXYgTTvGI1Bcsx8pbtn2H9a2TojUbrWb5LXU7vsP8tnIDIR99SPYiuXG++yySpGJZjMzGR28qODwFOPT+dbP0FDcBlv42kjhsYyeMAnPBA+X/it5RpaMIZLls9F6Zst7NRvyB2YH7w9DVbruoosLLDLGHwWODk9vUeormGm9WuLm700ybl3MYSTxgHOB9agdT65usluI2Je3YgsDjcrAbeawWN2bSyKjT/iHf/bb+Z0kjkHC4TnGBzj5VXaTriRQX6yIHklthDvxlhwQcVVdQ6ktxdvIpUMxGWB7t3Pao+i6fNqd9HbW4YySNjPt7muviuOzz+bc9C6Tplxql3FFEG2u6oM9h869NfDvpv8Auy/0i0jxu8ZXYgeg5P7VB6Q6JtNG061neIiZMHJ559a6z0bpgUyajIv3QY4v5n+VYcnlmkukdXBYMbk+2aX/AGgejj1Z0dcSWyA6np5a6tmA5bA86fiP1Arx9u3KrAYDD9a+ht3GGXa3IIOa8L/EOzh0/q/WLW2AEUV06qB6c5/nXqQXJNM8qRqbsc80zNHdd49m96CVxxXJOHB7GmLmlFD9aItQwCDtSk8U3NYeamgIeaUnihFuawNWowg71Lg7VDBqRC1TIRP9Kaaar5FIzVlQGcU9QKCTT0anQGS0FyGjA53Z/Oiyc1kULiJpyvlHCk+prTFFylSBulYx5nGFddpzwxH4Zrb+k+o309FinkzHwcjkE963zTuhoOofgh07quwC5tzcQvIo83+c5GffniuN6pp9zp9w0NyCNv3eeDWkqviaRbS5I6NqXUD3kMcMkpSOL7xU4MnzJ9agw3jXrJGSYlc4XBwAo5z+9aJFqExJEkhUn1pbrUpX2YJ4GO/rU8KNPV/S61DUludkWwRxwjw1J7nHfn29avNG6jZLOC0jU+DBliN2PEz6GtEdzICwBBJz+dHgmZUAj+8XGDn09abjomORp2bFe6rl2uVcCZm5BHYfL6VG1zWzc2bjgCXBwOM4GO34VS3W54g3csd2PU96LaWM9/PujQuwGAo7KKOKXY3OUtIjw2ct2ybFLP7DvXefg10XJbuL+7QbsDaCPu1H+F3QbNIt3eJ5uCQRwK7zp9hjwre0jG48BQMfj9K5cuXm+MTsw4FjXOXZlppsmo3CW8fC92bH3R71vCwJBbxwQrtjjGAKXTLBNPttindI3Lv7n+lEl4U10YcfBf6cmfN6jpdIqNRkWGKWZyAkSFmz7AZNeBeobw6jq9/esebmd5f+5iR+ley/jPq/9zfDnW7hW2yyxfZ4z/qc7f2JrxPKcgj0rvxLVnJN7I3riski3Lx3pcYORT1OR2qnBSVMV0QSCrYIwfnTlNS22sAJF3AfmKa1qrcxPj5N/WuSfjyXWy+SAg0tI0Ukf31IHofSsFc7TWmM/9k=" alt="مسيو أحمد سَلَّام" width="240" height="240" decoding="async">
+  <div class="fo" aria-hidden="true">FO</div>
+  <div class="names">
+    <div class="site-name">French Online</div>
+    <div class="teacher">مسيو أحمد سَلَّام · <span class="fr">Ahmed Sallam</span></div>
+    <div class="tag">نتعلم الفرنسية باللعب 🇫🇷</div>
+    <nav class="brand-links" aria-label="روابط French Online">
+      <a href="https://frenchwithahmed.github.io" target="_blank" rel="noopener">🌐 موقعنا</a>
+      <a class="yt" href="https://youtube.com/@frenchonline6445" target="_blank" rel="noopener">▶️ يوتيوب</a>
+    </nav>
+  </div>
+</div>
+<noscript><p style="text-align:center;font-weight:900;color:#fff">اللعبة محتاجة تفعيل JavaScript في المتصفح عشان تشتغل.</p></noscript>
+
+<section id="welcome" class="welcome" aria-labelledby="welcomeTitle">
+  <div class="wave" aria-hidden="true">👋</div>
+  <h2 id="welcomeTitle">أهلًا بيك يا بطل!</h2>
+  <p id="welcomeText">اكتب اسمك الأول عشان نرحّب بيك ونحفظ تقدمك وشهادتك باسمك.</p>
+  <form id="nameForm" novalidate>
+    <label for="welcomeName">اسم الطالب</label>
+    <input id="welcomeName" type="text" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="go" placeholder="مثال: أحمد محمد أو Ahmed" aria-describedby="nameError" aria-invalid="false">
+    <p class="name-error" id="nameError" role="alert" aria-live="polite"></p>
+    <button type="submit" class="primary" id="startGame">ابدأ اللعب 🚀</button>
+  </form>
+</section>
+
+<header>
+  <h1>مغامرة الكلمات الفرنسية 🌟</h1>
+  <p class="sub" id="headerSub">اختار الدروس اللي عايز تلعب بيها</p>
+</header>
+
+<div id="lessons" class="lessons" role="group" aria-label="اختيار الدروس"></div>
+<div class="center" id="soundWrap"><button type="button" id="testSound" class="pill">🔊 جرّب الصوت</button></div>
+<p id="audioNote" role="status" aria-live="polite"></p>
+
+<section class="dashboard" aria-label="تقدم الطالب وإعدادات اللعبة">
+  <div class="stats">
+    <div class="stat"><b id="totalPoints">0</b>نقطة</div>
+    <div class="stat"><b id="totalStars">0</b>نجمة</div>
+    <div class="stat"><b id="gamesPlayed">0</b>لعبة</div>
+    <div class="stat"><b id="bestScore">0</b>أفضل نتيجة</div>
+  </div>
+  <div class="greeting"><span class="hello" id="greetingText">أهلًا يا بطل 👋</span><button type="button" id="changeName" class="pill">✏️ غيّر الاسم</button></div>
+  <div class="controls">
+    <div><label>الطالب</label><p class="daily-note" id="studentLabel" style="text-align:start;margin:6px 0">—</p></div>
+    <div><label>مستوى الصعوبة</label><div class="segmented" role="group" aria-label="مستوى الصعوبة">
+      <button type="button" data-diff="easy" aria-pressed="true">سهل 🌱</button>
+      <button type="button" data-diff="medium" aria-pressed="false">متوسط ⭐</button>
+      <button type="button" data-diff="hard" aria-pressed="false">صعب 🔥</button>
+    </div></div>
+  </div>
+  <p class="daily-note" id="dailyStatus"></p>
+</section>
+
+<section id="menu" class="menu">
+  <button type="button" id="goDaily" style="--c:#E0A800"><span class="ico">🏆</span><span>تحدي اليوم<small>10 أسئلة متنوعة كل يوم</small></span></button>
+  <button type="button" id="goMemory" style="--c:#12A39A"><span class="ico">🃏</span><span>لعبة الذاكرة<small>طابق الصورة بالكلمة</small></span></button>
+  <button type="button" id="goListen" style="--c:#FF6B5B"><span class="ico">👂</span><span>اسمع واختار الصورة<small>اسمع الكلمة واختار صورتها</small></span></button>
+  <button type="button" id="goPronounce" style="--c:#4CB8E8"><span class="ico">🗣️</span><span>انطق واختار الكلمة<small>قول الكلمة بصوت عالي وبعدين اختارها</small></span></button>
+  <button type="button" id="goOrder" style="--c:#8E5CD8"><span class="ico">🧩</span><span>رتّب الكلمة<small>رتّب الحروف عشان تكوّن الكلمة</small></span></button>
+  <button type="button" id="goMissing" style="--c:#43A047"><span class="ico">✍️</span><span>الكلمة الناقصة<small>اكتب الحروف أو الكلمة الناقصة</small></span></button>
+</section>
+
+<section id="memory" class="hidden">
+  <div class="bar"><button type="button" id="backM" class="pill">⬅ رجوع</button><span id="movesM" class="badge">الحركات: 0</span></div><div class="hud"><span class="badge" id="timerM">⏱️ 0</span><span class="badge" id="pointsM">🏅 0 نقطة</span><span class="badge" id="starsM">⭐ 0</span></div><div class="timerbar" aria-hidden="true"><div id="timerFillM"></div></div>
+  <div id="board" class="grid" role="group" aria-label="لوحة لعبة الذاكرة"></div>
+  <div class="center"><button type="button" id="restartM" class="primary">العب تاني 🔄</button></div>
+</section>
+
+<section id="challenge" class="hidden">
+  <div class="bar"><button type="button" id="backC" class="pill">⬅ رجوع</button><span id="roundC" class="badge">1 / 10</span></div>
+  <div class="hud"><span class="badge" id="timerC">⏱️ 0</span><span class="badge" id="pointsC">🏅 0 نقطة</span><span class="badge" id="starsC">⭐ 0</span></div>
+  <div class="timerbar" aria-hidden="true"><div id="timerFillC"></div></div>
+  <div class="progress"><div id="barFill"></div></div>
+  <div class="challenge-card">
+    <div id="challengeTitle" class="challenge-ar"></div>
+    <div id="challengeBody"></div>
+    <div class="actions"><button type="button" id="replay" class="pill">🔊 اسمع الكلمة</button></div>
+  </div>
+  <div class="feedback" id="fbC" role="status" aria-live="polite"></div>
+</section>
+
+<section id="end" class="end hidden">
+  <div class="big" id="endStars">⭐⭐⭐</div>
+  <div class="bravo">Bravo ! - أحسنت!</div>
+  <p id="endText"></p>
+  <div class="certificate" id="certificate">
+    <div>🏆 شهادة بطل الفرنسية 🏆</div><h2>French Online</h2>
+    <div>نبارك للطالب</div><div class="cert-name" id="certName">بطل الفرنسية</div>
+    <p id="certDetails"></p><p>مسيو أحمد سَلَّام · Ahmed Sallam</p>
+  </div>
+  <div class="center"><button type="button" id="downloadCert" class="pill">⬇️ نزّل الشهادة</button><button type="button" id="printCert" class="pill">🖨️ اطبع الشهادة</button></div>
+  <div class="center"><button type="button" id="again" class="primary">العب تاني</button><button type="button" id="home" class="pill">القائمة</button></div>
+</section>
+
+<footer>
+  <div class="f-name">French Online · مسيو أحمد سَلَّام</div>
+  <div class="phones">
+    <a href="tel:+201277338582" aria-label="اتصال مصر">🇪🇬 +20 127 733 8582</a>
+    <a href="tel:+966574938151" aria-label="اتصال السعودية">🇸🇦 +966 574 938 151</a>
+  </div>
+  <nav class="foot-links" aria-label="روابط French Online">
+    <a href="https://frenchwithahmed.github.io" target="_blank" rel="noopener">🌐 frenchwithahmed.github.io</a>
+    <a class="yt" href="https://youtube.com/@frenchonline6445" target="_blank" rel="noopener">▶️ YouTube @frenchonline6445</a>
+  </nav>
+</footer>
+</div>
+
+<script>
+const LESSONS = [
+  { id: 7, title: "الجسم", c: "#12A39A", items: [
+    {e:"🙂",fr:"Tête",ar:"رأس"},{e:"✋",fr:"Main",ar:"يد"},{e:"🦶",fr:"Pied",ar:"قدم"},{e:"👁️",fr:"Œil",ar:"عين"},
+    {e:"👃",fr:"Nez",ar:"أنف"},{e:"👄",fr:"Bouche",ar:"فم"},{e:"👂",fr:"Oreille",ar:"أذن"},{e:"💇",fr:"Cheveux",ar:"شعر"}]},
+  { id: 9, title: "الحيوانات الأليفة", c: "#43A047", items: [
+    {e:"🐱",fr:"Chat",ar:"قطة"},{e:"🐶",fr:"Chien",ar:"كلب"},{e:"🐟",fr:"Poisson",ar:"سمكة"},{e:"🐦",fr:"Oiseau",ar:"عصفور"},
+    {e:"🐰",fr:"Lapin",ar:"أرنب"},{e:"🐢",fr:"Tortue",ar:"سلحفاة"},{e:"🐹",fr:"Hamster",ar:"هامستر"},{e:"🐴",fr:"Cheval",ar:"حصان"}]},
+  { id: 10, title: "الحيوانات البرية", c: "#FF6B5B", items: [
+    {e:"🦁",fr:"Lion",ar:"أسد"},{e:"🐘",fr:"Éléphant",ar:"فيل"},{e:"🐒",fr:"Singe",ar:"قرد"},{e:"🦒",fr:"Girafe",ar:"زرافة"},
+    {e:"🦓",fr:"Zèbre",ar:"حمار وحشي"},{e:"🐻",fr:"Ours",ar:"دب"},{e:"🐯",fr:"Tigre",ar:"نمر"},{e:"🐊",fr:"Crocodile",ar:"تمساح"}]},
+  { id: 11, title: "الفواكه", c: "#8E5CD8", items: [
+    {e:"🍎",fr:"Pomme",ar:"تفاحة"},{e:"🍌",fr:"Banane",ar:"موزة"},{e:"🍊",fr:"Orange",ar:"برتقالة"},{e:"🍓",fr:"Fraise",ar:"فراولة"},
+    {e:"🍇",fr:"Raisin",ar:"عنب"},{e:"🍉",fr:"Pastèque",ar:"بطيخ"},{e:"🍋",fr:"Citron",ar:"ليمون"},{e:"🍍",fr:"Ananas",ar:"أناناس"}]},
+  { id: 12, title: "الخضروات", c: "#E0A800", items: [
+    {e:"🥕",fr:"Carotte",ar:"جزرة"},{e:"🍅",fr:"Tomate",ar:"طماطم"},{e:"🥔",fr:"Pomme de terre",ar:"بطاطس"},{e:"🥒",fr:"Concombre",ar:"خيار"},
+    {e:"🧅",fr:"Oignon",ar:"بصل"},{e:"🫑",fr:"Poivron",ar:"فلفل"},{e:"🌽",fr:"Maïs",ar:"ذرة"},{e:"🍆",fr:"Aubergine",ar:"باذنجان"}]}
+];
+
+
+const $ = id => document.getElementById(id);
+const DIFF = {
+  easy:{label:'سهل',pairs:4,rounds:8,options:3,seconds:35,memorySeconds:180,multiplier:1},
+  medium:{label:'متوسط',pairs:6,rounds:10,options:4,seconds:25,memorySeconds:150,multiplier:2},
+  hard:{label:'صعب',pairs:8,rounds:12,options:4,seconds:16,memorySeconds:120,multiplier:3}
+};
+const store = {
+  get(){ try{return JSON.parse(localStorage.getItem('frenchOnlineGameV2')||'{}')}catch(e){return {}} },
+  set(v){ try{localStorage.setItem('frenchOnlineGameV2',JSON.stringify(v))}catch(e){} }
+};
+let progress = Object.assign({name:'',difficulty:'easy',selected:LESSONS.map(l=>l.id),points:0,stars:0,games:0,best:0,daily:{}},store.get());
+if(!DIFF[progress.difficulty]) progress.difficulty='easy';
+const selected = new Set((progress.selected||[]).filter(id=>LESSONS.some(l=>l.id===id)));
+if(!selected.size) LESSONS.forEach(l=>selected.add(l.id));
+const pool = () => LESSONS.filter(l=>selected.has(l.id)).flatMap(l=>l.items);
+const shuffle = (a,rng=Math.random) => {a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm = t => String(t||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,"'").replace(/\s+/g,' ');
+const todayKey = () => {const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function saveProgress(){progress.selected=[...selected];store.set(progress);renderProgress()}
+function renderProgress(){
+  $('greetingText').innerHTML='أهلًا يا <b></b> 👋';$('greetingText').querySelector('b').textContent=progress.name||'بطل';$('studentLabel').textContent=progress.name||'—';
+  $('totalPoints').textContent=progress.points;$('totalStars').textContent=progress.stars;
+  $('gamesPlayed').textContent=progress.games;$('bestScore').textContent=progress.best;
+  document.querySelectorAll('[data-diff]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.diff===progress.difficulty));
+  const done=progress.daily[todayKey()];
+  $('dailyStatus').textContent=done?`✅ تحدي اليوم خلص: ${done.points} نقطة و${done.stars} نجمة. تقدر تلعبه تاني للتدريب.`:'🏆 تحدي اليوم جاهز: 10 أسئلة متنوعة ومكافأة إضافية عند الإكمال.';
+}
+
+// Speech with fallback
+let frVoice=null,audioUnlocked=false;
+function pickVoice(){if(!('speechSynthesis' in window))return;frVoice=speechSynthesis.getVoices().find(v=>/^fr[-_]/i.test(v.lang))||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function unlockAudio(){if(audioUnlocked)return;audioUnlocked=true;if('speechSynthesis' in window){try{speechSynthesis.resume();pickVoice()}catch(e){}}}
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{once:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&'speechSynthesis' in window)speechSynthesis.cancel()});
+function say(text){
+  const note=$('audioNote');
+  if(!('speechSynthesis' in window)){note.textContent='';return}
+  note.textContent='';
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';u.rate=.8;if(frVoice)u.voice=frVoice;
+  u.onerror=()=>note.textContent='';
+  speechSynthesis.speak(u);setTimeout(()=>{try{speechSynthesis.resume()}catch(e){}},60)}
+  catch(e){note.textContent=''}
+}
+
+function renderChips(){
+  $('lessons').innerHTML='';
+  LESSONS.forEach(l=>{const b=document.createElement('button');b.type='button';b.className='chip';b.style.setProperty('--c',l.c);
+    b.setAttribute('aria-pressed',selected.has(l.id));b.textContent=`${l.id} · ${l.title}`;
+    b.onclick=()=>{if(selected.has(l.id)&&selected.size>1)selected.delete(l.id);else selected.add(l.id);saveProgress();renderChips()};
+    $('lessons').appendChild(b)});
+}
+let timerId=null,timeLeft=0,timeTotal=1,onTimeout=null;
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
+function startTimer(seconds,fillId,labelId,cb){
+  stopTimer();timeLeft=seconds;timeTotal=seconds;onTimeout=cb;
+  const paint=()=>{$(labelId).textContent='⏱️ '+Math.max(0,Math.ceil(timeLeft));$(fillId).style.width=Math.max(0,timeLeft/timeTotal*100)+'%'};
+  paint();
+  timerId=setInterval(()=>{timeLeft-=.25;paint();if(timeLeft<=0){stopTimer();if(onTimeout)onTimeout()}},250);
+}
+function show(id){if(!entered){openWelcome();return}
+  ['menu','memory','challenge','end'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+  document.querySelector('.dashboard').classList.toggle('hidden',id!=='menu');
+  $('lessons').classList.toggle('hidden',id!=='menu');
+  $('testSound').classList.toggle('hidden',id!=='menu');
+  if(id!=='menu')$('audioNote').textContent='';
+  document.body.classList.toggle('playing',id!=='menu');
+  if(id==='menu'){stopTimer();renderProgress()}
+}
+function celebrate(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(let i=0;i<26;i++){const s=document.createElement('span');s.className='confetti';s.textContent=['⭐','🎉','🌟','🎈'][i%4];
+  s.style.left=Math.random()*100+'vw';s.style.animationDuration=(1.8+Math.random()*1.6)+'s';s.style.animationDelay=Math.random()*.4+'s';
+  document.body.appendChild(s);setTimeout(()=>s.remove(),4000)}
+}
+
+// Session scoring
+let lastGame='memory',sessionPoints=0,sessionStars=0,sessionCorrect=0,sessionTotal=0;
+function beginSession(game){lastGame=game;sessionPoints=0;sessionStars=0;sessionCorrect=0;sessionTotal=0;updateHud()}
+function award(correct=true){
+  if(!correct)return 0;
+  const bonus=Math.max(0,Math.ceil(timeLeft/5));
+  const pts=(10+bonus)*DIFF[progress.difficulty].multiplier;
+  sessionPoints+=pts;sessionCorrect++;updateHud();return pts;
+}
+function updateHud(){
+  ['pointsM','pointsC'].forEach(id=>{if($(id))$(id).textContent='🏅 '+sessionPoints+' نقطة'});
+  ['starsM','starsC'].forEach(id=>{if($(id))$(id).textContent='⭐ '+sessionStars});
+}
+
+// Memory
+let mCards=[],mOpen=[],mMatched=0,mMoves=0,busy=false,mPairs=6;
+function startMemory(){
+  beginSession('memory');const cfg=DIFF[progress.difficulty];mPairs=Math.min(cfg.pairs,pool().length);
+  const items=shuffle(pool()).slice(0,mPairs);
+  mCards=shuffle(items.flatMap((it,i)=>[{pid:i,kind:'img',e:it.e,fr:it.fr},{pid:i,kind:'fr',fr:it.fr}]));
+  mOpen=[];mMatched=0;mMoves=0;busy=false;sessionTotal=mPairs;
+  $('movesM').textContent='الحركات: 0';
+  $('board').innerHTML=mCards.map((c,idx)=>`<button type="button" class="card" data-idx="${idx}" aria-label="كارت مخفي ${idx+1}"><span class="inner"><span class="face front">❔</span><span class="face back ${c.kind}">${c.kind==='img'?`<span class="emo">${c.e}</span>`:`<span class="word">${c.fr}</span>`}</span></span></button>`).join('');
+  show('memory');
+  startTimer(cfg.memorySeconds,'timerFillM','timerM',()=>finishSession(mMatched,mPairs,'خلص الوقت! طابقت '+mMatched+' من '+mPairs));
+}
+$('board').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)flip(Number(c.dataset.idx))});
+function flip(idx){
+  if(busy)return;const card=$('board').children[idx];
+  if(card.classList.contains('open')||card.classList.contains('matched'))return;
+  const c=mCards[idx];card.classList.add('open');card.setAttribute('aria-label',c.kind==='img'?'صورة '+c.fr:c.fr);
+  if(c.kind==='fr')say(c.fr);
+  mOpen.push(idx);
+  if(mOpen.length===2){
+    mMoves++;$('movesM').textContent='الحركات: '+mMoves;
+    const[a,b]=mOpen.map(i=>mCards[i]);
+    if(a.pid===b.pid&&a.kind!==b.kind){
+      mOpen.forEach(i=>{const el=$('board').children[i];el.classList.add('matched');el.classList.remove('open')});
+      mMatched++;award(true);mOpen=[];
+      if(mMatched===mPairs)setTimeout(()=>finishSession(mMatched,mPairs,'خلصت الذاكرة في '+mMoves+' حركة. شاطر!'),700);
+    }else{busy=true;setTimeout(()=>{mOpen.forEach(i=>$('board').children[i].classList.remove('open'));mOpen=[];busy=false},900)}
+  }
+}
+
+// Generic challenges
+let qRound=0,qTotal=10,qTarget=null,qLocked=false,qMode='listen',qQueue=[],dailyMode=false,orderAnswer=[],orderChosen=[];
+function seededRng(seed){let h=2166136261;for(const ch of seed){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h=Math.imul(h^h>>>15,2246822507);h^=h>>>13;return(h>>>0)/4294967296}}
+function startChallenge(mode){
+  beginSession(mode);qMode=mode;dailyMode=(mode==='daily');qRound=0;
+  const cfg=DIFF[progress.difficulty];qTotal=dailyMode?10:cfg.rounds;sessionTotal=qTotal;
+  const rng=dailyMode?seededRng(todayKey()+'-french-online'):Math.random;
+  let items=shuffle(pool(),rng);
+  while(items.length<qTotal)items=items.concat(shuffle(pool(),rng));
+  qQueue=items.slice(0,qTotal);
+  show('challenge');nextQuestion();
+}
+function currentType(){
+  if(!dailyMode)return qMode;
+  return ['listen','pronounce','order','missing'][(qRound-1)%4];
+}
+function nextQuestion(){
+  if(qRound>=qTotal)return finishSession(sessionCorrect,qTotal,`جاوبت صح على ${sessionCorrect} من ${qTotal}`);
+  qRound++;qLocked=false;qTarget=qQueue[qRound-1];
+  const type=currentType(),cfg=DIFF[progress.difficulty];
+  $('roundC').textContent=qRound+' / '+qTotal;
+  $('barFill').style.width=((qRound-1)/qTotal*100)+'%';
+  $('fbC').textContent='';
+  $('replay').textContent=type==='pronounce'?'🔊 اسمع النطق الصح':'🔊 اسمع الكلمة';
+  const P=pool(),opts=shuffle([qTarget,...shuffle(P.filter(x=>x.fr!==qTarget.fr)).slice(0,cfg.options-1)]);
+  if(type==='listen'){
+    $('challengeTitle').textContent='اسمع الكلمة واختار الصورة الصح';
+    $('challengeBody').innerHTML=`<div class="challenge-word">${qTarget.fr}</div><div class="options" id="options" role="group" aria-label="اختيارات الصور">${opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}" aria-label="اختيار صورة ${o.ar}">${o.e}</button>`).join('')}</div>`;
+    bindOptions(opts);
+  }else if(type==='pronounce'){
+    $('challengeTitle').textContent='قول الكلمة بصوت عالي وبعدين اختارها';
+    $('challengeBody').innerHTML=`<div class="challenge-emoji" aria-hidden="true">${qTarget.e}</div><div class="challenge-ar">${qTarget.ar}</div><div class="self-say"><div class="steps"><span>١ · شوف الصورة</span><span>٢ · قول الكلمة بصوت عالي 🗣️</span><span>٣ · اختارها</span></div><button type="button" id="saidIt" class="pill" aria-pressed="false">✅ قلتها بصوت عالي</button></div><div class="word-options" id="options" role="group" aria-label="اختيارات الكلمات">${opts.map((o,i)=>`<button type="button" class="word-opt" data-i="${i}" disabled>${o.fr}</button>`).join('')}</div>`;
+    bindOptions(opts,true);
+    $('saidIt').onclick=()=>{
+      const b=$('saidIt');b.disabled=true;b.setAttribute('aria-pressed','true');b.textContent='⭐ برافو! اختار الكلمة اللي قلتها';
+      document.querySelectorAll('#options .word-opt').forEach(o=>o.disabled=false);
+      $('fbC').textContent='دلوقتي اختار الكلمة الصح 👇';
+      document.querySelector('#options .word-opt')?.focus({preventScroll:true});
+    };
+  }else if(type==='order'){
+    const clean=qTarget.fr.replace(/\s+/g,'');
+    orderAnswer=[...clean];orderChosen=[];
+    let letters=shuffle(orderAnswer);if(letters.join('')===clean&&letters.length>1)letters.reverse();
+    $('challengeTitle').textContent='رتّب الحروف عشان تكوّن الكلمة';
+    $('challengeBody').innerHTML=`<div class="challenge-emoji">${qTarget.e}</div><div class="challenge-ar">${qTarget.ar}</div><div class="answer-slots" id="slots" aria-label="مكان ترتيب الحروف">${orderAnswer.map(()=>'<span class="slot">?</span>').join('')}</div><div class="tiles" id="tiles">${letters.map((ch,i)=>`<button type="button" class="tile" data-ch="${ch}" aria-label="حرف ${ch}">${ch}</button>`).join('')}</div><div class="actions"><button type="button" id="undoOrder" class="pill">↩️ امسح آخر حرف</button><button type="button" id="checkOrder" class="primary">اتأكد ✅</button></div>`;
+    $('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled||qLocked)return;b.disabled=true;orderChosen.push({ch:b.dataset.ch,btn:b});paintSlots()});
+    $('undoOrder').onclick=()=>{const last=orderChosen.pop();if(last)last.btn.disabled=false;paintSlots()};
+    $('checkOrder').onclick=()=>checkAnswer(norm(orderChosen.map(x=>x.ch).join(''))===norm(clean));
+  }else{
+    const words=qTarget.fr.split(' ');let prompt,answer;
+    if(words.length>1){answer=words[words.length-1];prompt=words.slice(0,-1).join(' ')+' ____';}
+    else{const chars=[...qTarget.fr];const cut=progress.difficulty==='easy'?1:progress.difficulty==='medium'?2:Math.max(2,Math.floor(chars.length/2));answer=chars.slice(-cut).join('');prompt=chars.slice(0,-cut).join('')+'_'.repeat(cut);}
+    $('challengeTitle').textContent='اكتب الجزء الناقص من الكلمة';
+    $('challengeBody').innerHTML=`<div class="challenge-emoji">${qTarget.e}</div><div class="challenge-ar">${qTarget.ar}</div><div class="challenge-word">${prompt}</div><form class="typing-row" id="missingForm"><label class="sr-only" for="missingInput">الجزء الناقص</label><input id="missingInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Écris ici…"><button type="submit" class="primary">اتأكد ✅</button></form>`;
+    $('missingForm').onsubmit=e=>{e.preventDefault();checkAnswer(norm($('missingInput').value)===norm(answer)||norm($('missingInput').value)===norm(qTarget.fr))};
+    setTimeout(()=>$('missingInput').focus({preventScroll:true}),100);
+  }
+  startTimer(cfg.seconds,'timerFillC','timerC',()=>checkAnswer(false,true));
+  if(type==='listen')setTimeout(()=>say(qTarget.fr),300);
+}
+function paintSlots(){[...$('slots').children].forEach((s,i)=>{s.textContent=orderChosen[i]?.ch||'?';s.classList.toggle('filled',!!orderChosen[i])})}
+function bindOptions(opts,speak=false){
+  $('options').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||qLocked)return;const o=opts[Number(b.dataset.i)];if(speak)say(o.fr);
+    if(o.fr===qTarget.fr){b.classList.add('ok');checkAnswer(true)}else{b.classList.add('no');$('fbC').textContent='حاول تاني! 💪';setTimeout(()=>b.classList.remove('no'),450)}});
+}
+function checkAnswer(correct,timeout=false){
+  if(qLocked)return;qLocked=true;stopTimer();
+  const pts=award(correct);
+  $('fbC').textContent=correct?`Bravo ! ${qTarget.fr} · +${pts} نقطة`:(timeout?`خلص الوقت! الإجابة: ${qTarget.fr}`:`الإجابة الصح: ${qTarget.fr}`);
+  say(qTarget.fr);setTimeout(nextQuestion,correct?1100:1700);
+}
+function finishSession(correct,total,message){
+  stopTimer();sessionCorrect=correct;sessionTotal=total;
+  const ratio=total?correct/total:0;
+  sessionStars=ratio>=.9?3:ratio>=.6?2:ratio>0?1:0;
+  let bonus=0;
+  if(lastGame==='daily'&&!progress.daily[todayKey()]){bonus=50*DIFF[progress.difficulty].multiplier;sessionPoints+=bonus;progress.daily[todayKey()]={points:sessionPoints,stars:sessionStars,date:todayKey()}}
+  progress.points+=sessionPoints;progress.stars+=sessionStars;progress.games++;progress.best=Math.max(progress.best,sessionPoints);saveProgress();updateHud();
+  $('endStars').textContent='⭐'.repeat(sessionStars)||'🌱';
+  $('endText').textContent=message+` · ${sessionPoints} نقطة`+(bonus?` (منها مكافأة تحدي اليوم ${bonus})`:'');
+  const name=progress.name||'بطل الفرنسية';
+  $('certName').textContent=name;
+  $('certDetails').textContent=`أنجز ${gameLabel(lastGame)} بمستوى ${DIFF[progress.difficulty].label} وحصل على ${sessionPoints} نقطة و${sessionStars} نجمة بتاريخ ${new Date().toLocaleDateString('ar-EG')}.`;
+  show('end');celebrate();
+}
+function gameLabel(g){return {memory:'لعبة الذاكرة',listen:'اسمع واختار الصورة',pronounce:'انطق واختار الكلمة',order:'رتّب الكلمة',missing:'الكلمة الناقصة',daily:'تحدي اليوم'}[g]||'لعبة الكلمات الفرنسية'}
+
+// Certificate download as PNG drawn locally
+$('downloadCert').onclick=()=>{
+  const c=document.createElement('canvas');c.width=1600;c.height=1100;const x=c.getContext('2d');
+  x.fillStyle='#FFF8EA';x.fillRect(0,0,1600,1100);x.strokeStyle='#D9A62E';x.lineWidth=18;x.strokeRect(35,35,1530,1030);
+  x.strokeStyle='#0B1F3A';x.lineWidth=4;x.strokeRect(70,70,1460,960);
+  x.textAlign='center';x.fillStyle='#0B1F3A';x.font='900 72px Arial';x.fillText('French Online',800,180);
+  x.font='900 58px Tahoma, Arial';x.fillText('🏆 شهادة بطل الفرنسية 🏆',800,285);
+  x.font='700 42px Tahoma, Arial';x.fillText('نبارك للطالب',800,390);
+  x.fillStyle='#9A6B00';x.font='900 82px Tahoma, Arial';x.fillText($('certName').textContent,800,510);
+  x.fillStyle='#0B1F3A';x.font='700 38px Tahoma, Arial';
+  wrapText(x,$('certDetails').textContent,800,630,1250,58);
+  x.font='900 44px Tahoma, Arial';x.fillText('مسيو أحمد سَلَّام · Ahmed Sallam',800,900);
+  x.font='700 32px Arial';x.fillText('frenchwithahmed.github.io',800,970);
+  const a=document.createElement('a');a.download='french-online-certificate.png';a.href=c.toDataURL('image/png');a.click();
+};
+function wrapText(x,text,cx,y,maxWidth,lineHeight){
+  const words=text.split(' ');let line='',yy=y;
+  for(const w of words){const test=line?line+' '+w:w;if(x.measureText(test).width>maxWidth&&line){x.fillText(line,cx,yy);line=w;yy+=lineHeight}else line=test}
+  if(line)x.fillText(line,cx,yy);
+}
+$('printCert').onclick=()=>window.print();
+
+// ===== Welcome name gate =====
+function cleanName(v){return String(v||'').trim().replace(/\s+/g,' ')}
+function validName(v){
+  const n=cleanName(v);
+  if(n.length<2||n.length>40)return false;
+  // Arabic or Latin letters (incl. accents/diacritics), spaces, hyphen, apostrophe only; at least 2 letters
+  if(!/^[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFFA-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF'\u2019 -]+$/.test(n))return false;
+  return (n.match(/[\u0600-\u06FFA-Za-z\u00C0-\u00FF]/g)||[]).length>=2;
+}
+let entered=false;
+function openWelcome(change=false){
+  entered=false;document.body.classList.add('locked');document.body.classList.remove('playing');
+  $('welcome').classList.remove('hidden');
+  $('welcomeName').value=progress.name||'';
+  $('nameError').textContent='';$('welcomeName').setAttribute('aria-invalid','false');
+  if(change){$('welcomeTitle').textContent='غيّر اسمك ✏️';$('welcomeText').textContent='اكتب الاسم الجديد، وهيتحدث في تقدمك وشهادتك.';$('startGame').textContent='احفظ وكمّل اللعب ✅'}
+  else if(validName(progress.name)){$('welcomeTitle').textContent='أهلًا بعودتك يا '+progress.name+'! 👋';$('welcomeText').textContent='اسمك محفوظ عندنا. دوس كمّل اللعب، أو غيّر الاسم لو حابب.';$('startGame').textContent='كمّل اللعب 🚀'}
+  else{$('welcomeTitle').textContent='أهلًا بيك يا بطل!';$('welcomeText').textContent='اكتب اسمك الأول عشان نرحّب بيك ونحفظ تقدمك وشهادتك باسمك.';$('startGame').textContent='ابدأ اللعب 🚀'}
+  setTimeout(()=>$('welcomeName').focus({preventScroll:true}),60);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('nameForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=cleanName($('welcomeName').value);
+  if(!validName(n)){
+    $('nameError').textContent='اكتب اسمك بالحروف العربية أو الإنجليزية، حرفين على الأقل ومن غير أرقام أو رموز.';
+    $('welcomeName').setAttribute('aria-invalid','true');$('welcomeName').focus();return;
+  }
+  progress.name=n;entered=true;
+  $('welcome').classList.add('hidden');document.body.classList.remove('locked');
+  saveProgress();show('menu');
+  $('headerSub').textContent='أهلًا يا '+n+' 👋 اختار الدروس واللعبة اللي عايزها';$('audioNote').textContent='';
+});
+$('welcomeName').addEventListener('input',()=>{$('nameError').textContent='';$('welcomeName').setAttribute('aria-invalid','false')});
+$('changeName').onclick=()=>openWelcome(true);
+
+// Wiring
+document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{progress.difficulty=b.dataset.diff;saveProgress()});
+$('goMemory').onclick=startMemory;
+$('goListen').onclick=()=>startChallenge('listen');
+$('goPronounce').onclick=()=>startChallenge('pronounce');
+$('goOrder').onclick=()=>startChallenge('order');
+$('goMissing').onclick=()=>startChallenge('missing');
+$('goDaily').onclick=()=>startChallenge('daily');
+$('backM').onclick=$('backC').onclick=()=>show('menu');
+$('home').onclick=()=>show('menu');
+$('restartM').onclick=startMemory;
+$('replay').onclick=()=>qTarget&&say(qTarget.fr);
+$('again').onclick=()=>lastGame==='memory'?startMemory():startChallenge(lastGame);
+$('testSound').onclick=()=>say('Bonjour !');
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&entered&&$('menu').classList.contains('hidden')){show('menu');return}
+  const grid=e.target.closest&&e.target.closest('#board,#options');
+  if(!grid||!/^Arrow/.test(e.key))return;
+  const items=[...grid.querySelectorAll('button')];const i=items.indexOf(e.target);if(i<0)return;
+  const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;const rtl=getComputedStyle(grid).direction==='rtl';let j=i;
+  if(e.key==='ArrowDown')j=i+cols;else if(e.key==='ArrowUp')j=i-cols;
+  else if(e.key==='ArrowRight')j=i+(rtl?-1:1);else if(e.key==='ArrowLeft')j=i+(rtl?1:-1);
+  if(items[j]){e.preventDefault();items[j].focus()}
+});
+renderChips();renderProgress();openWelcome();
+</script>
+</body>
+</html>
